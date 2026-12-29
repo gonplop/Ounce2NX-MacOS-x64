@@ -18,10 +18,12 @@ SOURCES = ["hacbrewpack-source-*.zip", "ffmpeg-source-*.zip"]
 PARTS = {
     "linux": ["ounce2nx-toolkit-linux-x86_64.zip"] + SOURCES,
     "windows": ["ounce2nx-toolkit-windows-x86_64.zip", "libusb-source-*.zip"] + SOURCES,
-    "macos": ["ounce2nx-toolkit-macos-arm64.zip", "libusb-source-*.zip"] + SOURCES,
+    "macos-arm64": ["ounce2nx-toolkit-macos-arm64.zip", "libusb-source-*.zip"] + SOURCES,
+    "macos-x86_64": ["ounce2nx-toolkit-macos-x86_64.zip", "libusb-source-*.zip"] + SOURCES,
     "appimage": ["Ounce2NX-x86_64.AppImage"],
     "app-windows": ["Ounce2NX-windows-x86_64.zip"],
-    "app-macos": ["Ounce2NX-macos-arm64-beta.zip"],
+    "app-macos-arm64": ["Ounce2NX-macos-arm64-beta.zip"],
+    "app-macos-x86_64": ["Ounce2NX-macos-x86_64-beta.zip"],
     "switch": ["build/Ounce2NX.nro"],  # the settings app alone
 }
 

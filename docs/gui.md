@@ -11,8 +11,9 @@ console. It brings everything it needs.
   `--appimage-extract-and-run`.
 - **Windows 10 and 11**: unpack the whole zip and start `Ounce2NX.exe`. If
   Windows warns you, click **More info**, then **Run anyway**.
-- **macOS 12 or newer, Apple silicon (beta)**: unpack the zip and move
-  `Ounce2NX.app` to Applications. macOS blocks the first start. Open
+- **macOS 12 or newer, Apple silicon or Intel x64 (beta)**: download the
+  matching zip, unpack it and move `Ounce2NX.app` to Applications. macOS
+  blocks the first start. Open
   **System Settings**, **Privacy & Security** and click **Open Anyway**. On
   macOS 14 and older, right-click the app and choose **Open**.
 

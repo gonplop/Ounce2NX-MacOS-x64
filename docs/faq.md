@@ -94,8 +94,8 @@ start games: each game starts from the home screen as its own title.
 
 ### Is there a version for Windows or Mac?
 
-Yes, for Windows 10 and 11 and for Macs with Apple silicon. See
-[Start the app](gui.md#start-the-app).
+Yes, for Windows 10 and 11 and for Macs with Intel x64 or Apple silicon.
+See [Start the app](gui.md#start-the-app).
 
 ### How do I report a problem?
 

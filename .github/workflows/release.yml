@@ -249,10 +249,17 @@ jobs:
         run: ./scripts/test-windows.sh out/Ounce2NX-windows-x86_64.zip
 
   macos:
-    # The toolkit and the desktop app for Macs with Apple silicon.
+    # The toolkit and desktop app for Intel and Apple silicon Macs.
     if: ${{ !inputs.system || inputs.system == 'all' || inputs.system == 'macos' }}
     needs: switch
-    runs-on: macos-15
+    strategy:
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -298,13 +305,13 @@ jobs:
         id: app
         run: ./scripts/build-macapp.sh --toolkit dist --out out
       - name: Test
-        run: ./scripts/test-macapp.sh out/Ounce2NX-macos-arm64-beta.zip
+        run: ./scripts/test-macapp.sh out/Ounce2NX-macos-${{ matrix.arch }}-beta.zip
       - name: Check the translator of the toolkit
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: external/xlate/o2n_xlate selftest
       - name: Open its window
         if: ${{ !cancelled() && steps.app.outcome == 'success' }}
-        run: ./scripts/test-macapp.sh --window shots out/Ounce2NX-macos-arm64-beta.zip
+        run: ./scripts/test-macapp.sh --window shots out/Ounce2NX-macos-${{ matrix.arch }}-beta.zip
       # A test keeps no files: its pictures go into the log, as PNG in base64.
       - name: Print the pictures of its window
         if: ${{ inputs.test && !cancelled() && steps.app.outcome == 'success' }}
@@ -331,13 +338,13 @@ jobs:
           EOF
       - uses: ./.github/actions/keep
         with:
-          name: toolkit-macos-arm64
+          name: toolkit-macos-${{ matrix.arch }}
           path: dist/
           test: ${{ inputs.test }}
       - uses: ./.github/actions/keep
         with:
-          name: app-macos-arm64
-          path: out/Ounce2NX-macos-arm64-beta.zip
+          name: app-macos-${{ matrix.arch }}
+          path: out/Ounce2NX-macos-${{ matrix.arch }}-beta.zip
           test: ${{ inputs.test }}
 
   release:
@@ -376,12 +383,22 @@ jobs:
       - uses: ./.github/actions/take
         with:
           name: toolkit-macos-arm64
-          path: parts/macos
+          path: parts/macos-arm64
+          test: ${{ inputs.test }}
+      - uses: ./.github/actions/take
+        with:
+          name: toolkit-macos-x86_64
+          path: parts/macos-x86_64
           test: ${{ inputs.test }}
       - uses: ./.github/actions/take
         with:
           name: app-macos-arm64
-          path: parts/app-macos
+          path: parts/app-macos-arm64
+          test: ${{ inputs.test }}
+      - uses: ./.github/actions/take
+        with:
+          name: app-macos-x86_64
+          path: parts/app-macos-x86_64
           test: ${{ inputs.test }}
       - uses: ./.github/actions/take
         with:

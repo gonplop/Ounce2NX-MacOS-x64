@@ -8,7 +8,7 @@
 # None of the computer's own tools are used but macOS' (the PATH an app
 # started from Finder has).
 #
-# usage: scripts/test-macapp.sh [--window DIR] <Ounce2NX-macos-arm64-beta.zip>
+# usage: scripts/test-macapp.sh [--window DIR] <Ounce2NX-macos-<arch>-beta.zip>
 #   --window   also starts the app itself, which installs its payload on its
 #              own, then once more the way Finder does it, and leaves pictures
 #              of its window in DIR (.ppm). Needs a screen
@@ -18,7 +18,7 @@ fail() {
     echo "test-macapp: FAIL: $*" >&2
     exit 1
 }
-usage="usage: $0 [--window DIR] <Ounce2NX-macos-arm64-beta.zip>"
+usage="usage: $0 [--window DIR] <Ounce2NX-macos-<arch>-beta.zip>"
 SHOTS=""
 if [ "${1:-}" = --window ]; then
     mkdir -p "${2:?$usage}"
@@ -28,6 +28,10 @@ fi
 ZIP="${1:?$usage}"
 [ -f "$ZIP" ] || fail "$ZIP is missing"
 [ "$(uname -s)" = Darwin ] || fail "runs on a Mac only"
+ARCH="$(uname -m)"
+case "$ARCH" in arm64|x86_64) ;; *) fail "no test for $ARCH" ;; esac
+[[ "$(basename "$ZIP")" == *"macos-$ARCH-beta.zip" ]] ||
+    fail "$ZIP is not the macOS $ARCH build"
 ZIP="$(cd "$(dirname "$ZIP")" && pwd -P)/$(basename "$ZIP")"
 T="$(mktemp -d)"
 T="$(cd "$T" && pwd -P)" # /var is a link to /private/var
@@ -48,10 +52,12 @@ for key in CFBundleExecutable CFBundleIconFile CFBundleIdentifier LSMinimumSyste
     plutil -extract "$key" raw -o - "$APP/Contents/Info.plist" >/dev/null ||
         fail "Info.plist has no $key"
 done
+[ "$(plutil -extract LSMinimumSystemVersion raw -o - "$APP/Contents/Info.plist")" = 12.0 ] ||
+    fail "the app does not target macOS 12.0"
 
 cat > "$T/check.py" <<'EOP'
 import glob, json, os, subprocess, sys
-app, work, data = sys.argv[1:4]
+app, work, data, arch = sys.argv[1:5]
 res = os.path.join(app, "Contents", "Resources")
 payload = os.path.join(res, "payload")
 
@@ -126,7 +132,7 @@ n, faults = 0, []
 for f in o2n_macho.walk([app, data]):
     if not os.path.islink(f) and o2n_macho.read(f):
         n += 1
-        faults += o2n_macho.faults(os.path.relpath(f, work), f, "arm64")
+        faults += o2n_macho.faults(os.path.relpath(f, work), f, arch)
 need(n > 20 and not faults, "%d programs and libraries, and:\n  %s" % (n, "\n  ".join(faults)))
 print("  %d programs and libraries run on macOS %d.%d and newer" % ((n,) + o2n_macho.OLDEST))
 
@@ -200,7 +206,7 @@ EOP
 finder=(env -i "HOME=$T/user" "TMPDIR=$T/tmp/" "USER=${USER:-user}" PATH=/usr/bin:/bin:/usr/sbin:/sbin)
 py="$APP/Contents/Resources/payload/python/bin/python3"
 "${finder[@]}" "$py" -I -B -X utf8 "$T/check.py" \
-    "$APP" "$WORK" "$T/data" || fail "see above"
+    "$APP" "$WORK" "$T/data" "$ARCH" || fail "see above"
 
 if [ -n "$SHOTS" ]; then
     ended() {  # ended <pid> <log> <picture>: waits for the app, which made it

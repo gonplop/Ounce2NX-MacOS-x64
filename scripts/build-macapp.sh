@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds dist/Ounce2NX-macos-arm64-beta.zip: the desktop app with everything it
-# needs on a Mac with Apple silicon, for the commit checked out here
+# Builds dist/Ounce2NX-macos-<arch>-beta.zip: the desktop app with everything it
+# needs on this Mac, for the commit checked out here
 # (docs/gui.md, "macOS app"). Unpacked, it is one app:
 #
 #   Ounce2NX.app/Contents/
@@ -12,7 +12,7 @@
 #     Resources/payload/
 #       payload.json                    the commit, a SHA-256 each
 #       source.zip                      git archive of the commit
-#       ounce2nx-toolkit-macos-arm64.zip  its prebuilt tools
+#       ounce2nx-toolkit-macos-<arch>.zip  its prebuilt tools
 #                                       (scripts/build-toolkit.py)
 #       *-source-*.zip                  the source of hacBrewPack (GPL-2.0),
 #                                       ffmpeg and libusb (LGPL-2.1)
@@ -29,7 +29,7 @@
 # usage: scripts/build-macapp.sh [--toolkit DIR] [--out DIR]
 #   --toolkit   where build-toolkit.py wrote the toolkit (default dist/)
 #
-# Needs a Mac with Apple silicon, Xcode's command line tools, cmake, ninja
+# Needs a Mac, Xcode's command line tools, cmake, ninja
 # and Python 3. Environment: O2N_APP_REPO (owner/repo; default the origin
 # remote or GITHUB_REPOSITORY), O2N_APP_REF (default the branch or tag).
 set -euo pipefail
@@ -42,9 +42,6 @@ cd "$ROOT"
 # Pinned download.
 PY_REL=20261026
 PY_NAME="cpython-3.12.16+$PY_REL"
-PY_FILE="$PY_NAME-aarch64-apple-darwin-install_only_stripped.tar.gz"
-PY_SHA=353d5f1b4fd2715e7053f12f068435d5bbad16b91e057006b5d01e0925709a7e
-PY_URL="https://github.com/astral-sh/python-build-standalone/releases/download/$PY_REL/${PY_FILE//+/%2B}"
 
 TOOLKIT_DIR="$ROOT/dist"
 OUT="$ROOT/dist"
@@ -61,7 +58,21 @@ fail() {
     exit 1
 }
 [ "$O2N_MACOS" = 1 ] || fail "runs on a Mac only"
-[ "$(uname -m)" = arm64 ] || fail "Apple silicon only"
+case "$(uname -m)" in
+    arm64)
+        ARCH=arm64
+        PY_ARCH=aarch64
+        PY_SHA=353d5f1b4fd2715e7053f12f068435d5bbad16b91e057006b5d01e0925709a7e
+        ;;
+    x86_64)
+        ARCH=x86_64
+        PY_ARCH=x86_64
+        PY_SHA=37c38fda76fec1fbf310adcbafb7f0d96af13b5511bf8ea954c3aa8eec185734
+        ;;
+    *) fail "no build for $(uname -m)" ;;
+esac
+PY_FILE="$PY_NAME-$PY_ARCH-apple-darwin-install_only_stripped.tar.gz"
+PY_URL="https://github.com/astral-sh/python-build-standalone/releases/download/$PY_REL/${PY_FILE//+/%2B}"
 for t in git cmake ninja curl python3 codesign ditto plutil; do
     command -v "$t" >/dev/null 2>&1 || fail "$t is required"
 done
@@ -77,7 +88,7 @@ fi
 [[ "$REPO_NAME" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || fail "no owner/repo (set O2N_APP_REPO)"
 REF="${O2N_APP_REF:-$(git symbolic-ref --quiet --short HEAD 2>/dev/null || git describe --tags --exact-match 2>/dev/null || echo "$COMMIT")}"
 
-TK="$TOOLKIT_DIR/ounce2nx-toolkit-macos-arm64.zip"
+TK="$TOOLKIT_DIR/ounce2nx-toolkit-macos-$ARCH.zip"
 [ -f "$TK" ] || fail "$TK is missing (scripts/build-toolkit.py)"
 # The source zips that go with it, as its manifest names them.
 SOURCES=$(python3 -I -c '
@@ -213,7 +224,7 @@ EOP
 # or got when they were built, and the app's covers them as files.
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP" || fail "the app's signature does not hold"
-ZIP="$OUT/Ounce2NX-macos-arm64-beta.zip"
+ZIP="$OUT/Ounce2NX-macos-$ARCH-beta.zip"
 rm -f "$ZIP.part"
 # ditto, as Finder packs an app: it keeps links and rights.
 ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP.part"

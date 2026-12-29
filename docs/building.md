@@ -68,8 +68,9 @@ AppImage, and `test-appimage.sh` checks it with no tools on the PATH.
 needs for X11, Wayland and OpenGL (its header lists them).
 
 The Windows zip is built on Linux (`O2N_TARGET=windows`,
-`scripts/build-windows.sh`), the macOS app on a Mac with Apple silicon
-(`scripts/build-macapp.sh`). The
+`scripts/build-windows.sh`), and the macOS app on a Mac of the matching
+architecture (`scripts/build-macapp.sh`; Monterey 12 or newer, Intel x64 or
+Apple silicon). The
 [release workflow](../.github/workflows/release.yml) shows every step for all
 three.
 

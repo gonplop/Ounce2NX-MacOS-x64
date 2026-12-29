@@ -25,7 +25,7 @@ To hide experimental games in the desktop app, turn off **Settings** >
   file
 - Optional: your own dumps of the game's DLC
 - Your console's keys (`prod.keys`)
-- A PC with Linux or Windows 10/11, or a Mac with Apple silicon
+- A PC with Linux or Windows 10/11, or a Mac with Intel or Apple silicon
 - An FTP app on the Switch or a card reader, to copy the Ounce2NX app to the
   console the first time
 - Optional: a USB cable, for installs and copies
@@ -40,7 +40,8 @@ To hide experimental games in the desktop app, turn off **Settings** >
    |---|---|
    | Linux | `Ounce2NX-x86_64.AppImage` |
    | Windows 10 and 11 | `Ounce2NX-windows-x86_64.zip` |
-   | macOS 12 or newer, Apple silicon (beta) | `Ounce2NX-macos-arm64-beta.zip` |
+   | macOS 12 (Monterey) or newer, Apple silicon (beta) | `Ounce2NX-macos-arm64-beta.zip` |
+   | macOS 12 (Monterey) or newer, Intel x64 (beta) | `Ounce2NX-macos-x86_64-beta.zip` |
 
    Windows and macOS warn before the first start:
    [what to click](docs/gui.md#start-the-app).
