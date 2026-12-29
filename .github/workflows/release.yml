@@ -272,7 +272,7 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
           need=""
-          for f in autoconf automake bison cmake ninja pkgconf; do
+          for f in autoconf automake bison cmake nasm ninja pkgconf; do
             brew list --formula "$f" >/dev/null 2>&1 || need="$need $f"
           done
           if [ -n "$need" ]; then brew install --quiet $need; fi
